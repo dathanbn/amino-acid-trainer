@@ -309,6 +309,12 @@ ul, ol { padding: 0; list-style: none; }
 
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* Hover effects above and below sit in (hover: hover): on a touch screen
+   :hover sticks to the last thing tapped, and after "Next" redraws the
+   screen it can land on a fresh answer and make it look chosen.
+   Answers and "Next" get tapped in quick succession; a double tap there
+   should never zoom the page. */
+button, a, input, label { touch-action: manipulation; }
 button:disabled { cursor: default; }
 a { color: var(--sd-accent-text); }
 svg { display: block; }
@@ -495,7 +501,7 @@ html[data-hidden] .scene * { animation-play-state: paused !important; }
     transform 240ms var(--sd-ease-spring),
     box-shadow var(--sd-dur-fast) var(--sd-ease-standard);
 }
-.btn:hover:not(:disabled) { transform: translateY(-1px); }
+@media (hover: hover) { .btn:hover:not(:disabled) { transform: translateY(-1px); } }
 .btn:active:not(:disabled) { transform: scale(0.94); transition-duration: 80ms; }
 .btn:disabled { color: var(--sd-ink-3); }
 .btn--primary {
@@ -503,19 +509,19 @@ html[data-hidden] .scene * { animation-play-state: paused !important; }
   color: var(--sd-on-accent);
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), var(--sd-shadow-sm);
 }
-.btn--primary:hover:not(:disabled) { filter: brightness(0.97); }
+@media (hover: hover) { .btn--primary:hover:not(:disabled) { filter: brightness(0.97); } }
 .btn--primary:disabled { background: var(--sd-surface-sunk); box-shadow: none; border-color: var(--sd-border); }
 .btn--secondary { color: var(--sd-ink); box-shadow: var(--sd-shadow-sm); }
-.btn--secondary:hover:not(:disabled) { background: var(--sd-glass-hi); }
+@media (hover: hover) { .btn--secondary:hover:not(:disabled) { background: var(--sd-glass-hi); } }
 .btn--ghost { background: transparent; color: var(--sd-ink-2); }
-.btn--ghost:hover:not(:disabled) { background: var(--sd-accent-soft); }
+@media (hover: hover) { .btn--ghost:hover:not(:disabled) { background: var(--sd-accent-soft); } }
 .btn--text { background: transparent; color: var(--sd-accent-text); padding: 0 14px; }
-.btn--text:hover:not(:disabled) { background: var(--sd-accent-soft); }
+@media (hover: hover) { .btn--text:hover:not(:disabled) { background: var(--sd-accent-soft); } }
 .btn--danger {
   background: var(--sd-glass); border-color: var(--sd-glass-border);
   color: var(--sd-danger); box-shadow: var(--sd-shadow-sm);
 }
-.btn--danger:hover:not(:disabled) { background: var(--sd-danger-soft); }
+@media (hover: hover) { .btn--danger:hover:not(:disabled) { background: var(--sd-danger-soft); } }
 .btn--full { width: 100%; }
 .btn .icon { width: 20px; height: 20px; }
 
@@ -533,10 +539,10 @@ html[data-hidden] .scene * { animation-play-state: paused !important; }
   color: var(--sd-ink-2);
   transition: background-color var(--sd-dur-fast) var(--sd-ease-standard), transform 240ms var(--sd-ease-spring);
 }
-.iconbtn:hover:not(:disabled) { background: var(--sd-accent-soft); color: var(--sd-ink); transform: translateY(-1px); }
+@media (hover: hover) { .iconbtn:hover:not(:disabled) { background: var(--sd-accent-soft); color: var(--sd-ink); transform: translateY(-1px); } }
 .iconbtn:active:not(:disabled) { transform: scale(0.94); transition-duration: 80ms; }
 .iconbtn--ghost { border: 1px solid var(--sd-glass-border); color: var(--sd-ink); box-shadow: var(--sd-shadow-sm); }
-.iconbtn--ghost:hover:not(:disabled) { background: var(--sd-glass-hi); }
+@media (hover: hover) { .iconbtn--ghost:hover:not(:disabled) { background: var(--sd-glass-hi); } }
 .iconbtn svg { width: 20px; height: 20px; }
 
 /* Controls with their own shadow repeat the focus halo on top of it. */
@@ -586,7 +592,7 @@ html[data-hidden] .scene * { animation-play-state: paused !important; }
     color var(--sd-dur-base) var(--sd-ease-standard),
     transform 240ms var(--sd-ease-spring);
 }
-.seg__opt:hover:not([aria-checked='true']) { color: var(--sd-ink); }
+@media (hover: hover) { .seg__opt:hover:not([aria-checked='true']) { color: var(--sd-ink); } }
 .seg__opt:active { transform: scale(0.94); }
 /* selected: fill + inset edge + weight 800, never colour alone */
 .seg__opt[aria-checked='true'] {
@@ -628,9 +634,11 @@ html[data-hidden] .scene * { animation-play-state: paused !important; }
 @media (min-width: 900px) { .card { padding: 24px; } }
 
 /* ---- chip ---- */
+/* the topic chip lives in the quiz bar; a phone moves it above the prompt */
 .chip {
   display: inline-flex;
   align-items: center;
+  white-space: nowrap;
   min-height: 24px;
   padding: 0 10px;
   border-radius: var(--sd-radius-pill);
@@ -639,6 +647,9 @@ html[data-hidden] .scene * { animation-play-state: paused !important; }
   font-weight: var(--sd-fw-heavy);
   line-height: 20px;
 }
+/* after .chip, so the hide wins */
+.chip--card { display: none; }
+.chip--card + .prompt { margin-top: 0; }
 
 /* ---- fields ---- */
 .input {
@@ -652,7 +663,7 @@ html[data-hidden] .scene * { animation-play-state: paused !important; }
   transition: border-color var(--sd-dur-fast) var(--sd-ease-standard);
 }
 .input::placeholder { color: var(--sd-ink-3); }
-.input:hover { border-color: var(--sd-ink-3); }
+@media (hover: hover) { .input:hover { border-color: var(--sd-ink-3); } }
 .input:focus-visible { outline-offset: 0; border-color: var(--sd-focus-ring); }
 .hint { color: var(--sd-ink-3); font-size: var(--sd-fs-xs); line-height: 18px; }
 
@@ -716,13 +727,19 @@ html[data-hidden] .scene * { animation-play-state: paused !important; }
   z-index: 1;
   max-width: var(--sd-content-max);
   margin: 0 auto;
-  padding: 0 var(--sd-gutter) var(--sd-space-8);
+  /* viewport-fit=cover lets the page run under a notch or home bar; keep
+     the content clear of them */
+  padding: 0 max(var(--sd-gutter), env(safe-area-inset-right))
+           calc(var(--sd-space-8) + env(safe-area-inset-bottom))
+           max(var(--sd-gutter), env(safe-area-inset-left));
 }
 
 .view { animation: view-in var(--sd-dur-base) var(--sd-ease-standard); }
 
 /* ---- header: the brand sits on the sky, the pin is clear glass ---- */
 .topbar {
+  box-sizing: content-box;
+  padding-top: env(safe-area-inset-top);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -749,7 +766,7 @@ html[data-hidden] .scene * { animation-play-state: paused !important; }
   box-shadow: var(--lg-depth);
   color: var(--lg-ink);
 }
-.pin:hover:not(:disabled) { background: var(--lg-hover), var(--lg-base); color: var(--lg-ink); }
+@media (hover: hover) { .pin:hover:not(:disabled) { background: var(--lg-hover), var(--lg-base); color: var(--lg-ink); } }
 .pin:focus-visible { box-shadow: 0 0 0 4px var(--sd-focus-halo), var(--lg-depth); }
 
 .noscript {
@@ -827,7 +844,7 @@ html[data-hidden] .scene * { animation-play-state: paused !important; }
   font-size: var(--sd-fs-sm);
   transition: transform 240ms var(--sd-ease-spring), background-color var(--sd-dur-base) var(--sd-ease-standard);
 }
-.letter:hover { transform: translateY(-2px); }
+@media (hover: hover) { .letter:hover { transform: translateY(-2px); } }
 .letter:active { transform: scale(0.94); }
 .letter--off {
   background: var(--sd-surface-sunk);
@@ -880,6 +897,7 @@ html[data-hidden] .scene * { animation-play-state: paused !important; }
   font-weight: var(--sd-fw-heavy);
   font-size: var(--sd-fs-md);
 }
+.cls { display: inline-flex; align-items: center; gap: 8px; }
 .dot {
   --cat: var(--sd-ink-3);
   display: inline-block;
@@ -912,7 +930,7 @@ html[data-hidden] .scene * { animation-play-state: paused !important; }
     background-color var(--sd-dur-flip) ease,
     border-color var(--sd-dur-flip) ease;
 }
-.mode:hover { transform: translateY(-2px); box-shadow: var(--sd-shadow-lg); }
+@media (hover: hover) { .mode:hover { transform: translateY(-2px); box-shadow: var(--sd-shadow-lg); } }
 .mode:active { transform: scale(0.98); transition-duration: 80ms; }
 .mode:focus-visible { box-shadow: 0 0 0 4px var(--sd-focus-halo), var(--sd-shadow-md); }
 .mode__icon {
@@ -934,8 +952,8 @@ html[data-hidden] .scene * { animation-play-state: paused !important; }
 /* A tile that carries a setting (Gauntlet, Abbreviations): the start
    button on top, the control below a rule. Only the start area lifts. */
 .mode--set { padding: 0; gap: 0; }
-.mode--set:hover { transform: none; box-shadow: var(--sd-shadow-md); }
-.mode--set:has(.mode__go:hover) { transform: translateY(-2px); box-shadow: var(--sd-shadow-lg); }
+@media (hover: hover) { .mode--set:hover { transform: none; box-shadow: var(--sd-shadow-md); } }
+@media (hover: hover) { .mode--set:has(.mode__go:hover) { transform: translateY(-2px); box-shadow: var(--sd-shadow-lg); } }
 .mode__go {
   display: flex;
   flex-direction: column;
@@ -1073,7 +1091,7 @@ svg.mol text.sc { fill: var(--mol-side); }
     border-color var(--sd-dur-fast) var(--sd-ease-standard),
     transform 240ms var(--sd-ease-spring);
 }
-.opt:hover:not(:disabled) { background: var(--sd-accent-soft); border-color: var(--sd-accent); transform: translateY(-1px); }
+@media (hover: hover) { .opt:hover:not(:disabled) { background: var(--sd-accent-soft); border-color: var(--sd-accent); transform: translateY(-1px); } }
 .opt:active:not(:disabled) { transform: scale(0.98); transition-duration: 80ms; }
 .opt:disabled { cursor: default; }
 .opt__body { flex: 1; min-width: 0; }
@@ -1130,7 +1148,7 @@ svg.mol text.sc { fill: var(--mol-side); }
 .ex-grid {
   display: grid;
   gap: 8px 18px;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   font-size: var(--sd-fs-sm);
 }
 .ex-grid > div { display: flex; flex-direction: column; }
@@ -1249,7 +1267,7 @@ svg.mol text.sc { fill: var(--mol-side); }
   box-shadow: var(--sd-shadow-sm);
   transition: transform 240ms var(--sd-ease-spring), background-color var(--sd-dur-base) var(--sd-ease-standard);
 }
-.filter:hover { transform: translateY(-1px); background: var(--sd-glass-hi); }
+@media (hover: hover) { .filter:hover { transform: translateY(-1px); background: var(--sd-glass-hi); } }
 .filter[aria-pressed='true'] {
   background: var(--sd-accent);
   color: var(--sd-on-accent);
@@ -1304,7 +1322,7 @@ svg.mol text.sc { fill: var(--mol-side); }
   border-radius: 3px;
   transition: text-decoration-color var(--sd-dur-fast) var(--sd-ease-standard);
 }
-.sitefoot__coffee:hover { text-decoration-color: currentColor; }
+@media (hover: hover) { .sitefoot__coffee:hover { text-decoration-color: currentColor; } }
 .sitefoot__venmo { font-size: var(--sd-fs-xs); }
 
 /* ---- phones ---- */
@@ -1317,4 +1335,41 @@ svg.mol text.sc { fill: var(--mol-side); }
   .ladder { gap: 4px; }
   .lad-q { min-width: 32px; padding: 5px 7px; font-size: var(--sd-fs-xs); }
   .lad-p::after { content: ''; }
+
+  /* the bar stays on one line, streak or not: icon-only Menu, the topic
+     chip moves above the prompt, tighter pills */
+  .quizbar { gap: 8px; flex-wrap: nowrap; }
+  .quizbar__mid, .quizbar__right { gap: 6px; }
+  .quizbar__mid { min-width: 0; }
+  .quit { padding: 0; width: 44px; }
+  .quit__label, .chip--bar { display: none; }
+  .chip--card { display: inline-flex; }
+  .chip--card + .prompt { margin-top: var(--sd-space-2); }
+  .clock, .score, .streak { padding: 0 10px; }
+
+  /* the pI ladder wraps rather than hiding its last steps off the edge */
+  .ladder { flex-wrap: wrap; width: auto; row-gap: 6px; }
+
+  /* all four structures on screen at once, so they can be compared */
+  .opts--svg { grid-template-columns: 1fr 1fr; }
+  .opt--svg { height: 160px; padding: 10px; }
+  .opt--svg kbd { top: 6px; left: 6px; }
+
+  /* both stats share the first row, the letters take the full width below */
+  .progress__row { gap: var(--sd-space-4) var(--sd-space-5); }
+  .letters { order: 3; flex-basis: 100%; min-width: 0; }
+  .progress__row > .stat:last-child { margin-left: auto; align-items: flex-end; }
+}
+
+/* a phone on its side: keep the drawing and the answers on one screen */
+@media (max-height: 500px) and (orientation: landscape) {
+  .stage { height: 200px; }
+  .opt--svg { height: 150px; }
+}
+
+/* touch: full-size targets, and no keyboard hints */
+@media (pointer: coarse) {
+  .mode__set .seg__opt { min-height: 44px; }
+  .sitefoot__coffee { padding: 10px 8px; margin: -10px -8px; }
+  .btn kbd, .opt:not(.opt--svg) kbd { display: none; }
 }

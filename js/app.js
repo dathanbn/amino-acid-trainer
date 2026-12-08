@@ -274,7 +274,7 @@ function distractors(code, n, sameClassBias = 0.65) {
 /* Category colour hooks: the colour is always beside the name, never alone. */
 const catStyle = cls => `style="--cat:var(--sd-cat-${CLASSES[cls].cat})"`;
 const badge = code => `<span class="badge" ${catStyle(aa(code).cls)}>${code}</span>`;
-const clsLabel = cls => `<span class="dot" ${catStyle(cls)}></span>${esc(CLASSES[cls].label)}`;
+const clsLabel = cls => `<span class="cls"><span class="dot" ${catStyle(cls)}></span>${esc(CLASSES[cls].label)}</span>`;
 
 function nameTag(code) {
   const a = aa(code);
@@ -286,6 +286,10 @@ function nameTag(code) {
    One shared popover, filled on hover, rather than twenty pre-rendered
    ones — the structure alone would be twenty extra SVGs in the DOM.
    ------------------------------------------------------------------ */
+/* "Tap" on a touch screen, "Click" with a mouse. */
+const tapWord = () =>
+  typeof matchMedia === 'function' && matchMedia('(hover: none)').matches ? 'Tap' : 'Click';
+
 function letterCardHTML(code) {
   const a = aa(code);
   const s = stats[code] || { seen: 0, correct: 0 };
@@ -306,8 +310,8 @@ function letterCardHTML(code) {
       <span>${s.seen ? s.correct + ' of ' + s.seen + ' right' : 'not seen yet'}</span>
     </div>
     <div class="lc-act${off ? ' lc-act--off' : ''}">${off
-      ? 'Skipped — click to put it back'
-      : 'Click to leave it out of the games'}</div>`;
+      ? `Skipped — ${tapWord().toLowerCase()} to put it back`
+      : `${tapWord()} to leave it out of the games`}</div>`;
 }
 
 function showLetterCard(letter) {
@@ -624,7 +628,9 @@ function ionTable(code, pH) {
 /* Titration ladder: net charge stepping down as each group lets go. */
 function piLadder(code) {
   const L = pKaLadder(code);
-  const { pI } = computePI(code);
+  /* the tabulated pI, not the raw midpoint: (1.88 + 3.65) / 2 is 2.7649… in
+     floating point, which would print 2.76 beside Asp's listed 2.77 */
+  const { pI } = aa(code);
   let charge = L.reduce((s, g) => s + g.from, 0);
   const parts = [`<span class="lad-q ${chgClass(charge)}">${chargeStr(charge)}</span>`];
   L.forEach(g => {
@@ -907,7 +913,7 @@ function renderHome() {
         <div class="progress__foot">
           <span>${S.off.length
             ? `<b>${S.off.length}</b> skipped — <button class="btn btn--text" id="allOn">Study all 20</button>`
-            : 'Click a letter to leave it out of the games'}</span>
+            : `${tapWord()} a letter to leave it out of the games`}</span>
           <button class="btn btn--text" id="reset">Reset progress</button>
         </div>
         <div class="popover lettercard" id="letterCard" role="tooltip" hidden></div>
@@ -1048,9 +1054,9 @@ function renderQuiz() {
 
   app().innerHTML = `
     <div class="quizbar">
-      <button class="btn btn--secondary" id="quit">${icon('back')} Menu</button>
+      <button class="btn btn--secondary quit" id="quit" aria-label="Menu">${icon('back')}<span class="quit__label">Menu</span></button>
       <div class="quizbar__mid">
-        <span class="chip">${esc(q.tag)}</span>
+        <span class="chip chip--bar">${esc(q.tag)}</span>
         <span class="counter">${timed ? `Q${S.idx + 1}` : `${S.idx + 1} of ${ROUND_LEN}`}</span>
       </div>
       <div class="quizbar__right">
@@ -1061,6 +1067,7 @@ function renderQuiz() {
     </div>
 
     <section class="card">
+      <span class="chip chip--card">${esc(q.tag)}</span>
       <p class="prompt">${q.prompt}</p>
       ${q.svg ? `<div class="stage">${q.svg}</div>` : ''}
       <div id="answers"></div>
@@ -1080,7 +1087,8 @@ function renderQuiz() {
         <label class="sr-only" for="tin">Your answer</label>
         <input id="tin" class="input${q.wide ? '' : ' input--code'}"
                maxlength="${q.maxlen}" placeholder="${esc(q.placeholder)}"
-               spellcheck="false" autocapitalize="off" />
+               spellcheck="false" autocapitalize="off" autocorrect="off"
+               autocomplete="off" enterkeyhint="go" />
         <button type="submit" class="btn btn--primary">Check</button>
       </form>`;
     const input = document.getElementById('tin');
@@ -1088,6 +1096,8 @@ function renderQuiz() {
     document.getElementById('tf').onsubmit = e => {
       e.preventDefault();
       if (S.answered) { advance(); return; }
+      /* an empty box is a stray Enter (a double press past "Next"), not a guess */
+      if (!input.value.trim()) { input.focus(); return; }
       submitTyped(input.value);
     };
     if (q.maxlen === 1) {
@@ -1206,7 +1216,7 @@ function renderStudy() {
 
   app().innerHTML = `
     <div class="quizbar">
-      <button class="btn btn--secondary" id="quit">${icon('back')} Menu</button>
+      <button class="btn btn--secondary quit" id="quit" aria-label="Menu">${icon('back')}<span class="quit__label">Menu</span></button>
       <div class="quizbar__mid"><span class="chip">Reference</span></div>
       <div class="seg" role="radiogroup" aria-label="Which form to draw">
         <button class="seg__opt" role="radio" data-form="neutral" aria-checked="${S.form === 'neutral'}">Neutral</button>
@@ -1307,6 +1317,12 @@ function boot() {
   startSky(() => S.theme);
   renderThemePin();
   document.getElementById('themePin').onclick = cycleTheme;
+  /* On a touch screen the letter card has no hover to end it: the letter
+     it belongs to is redrawn by the tap, so it never sees a mouseleave.
+     Any press outside the letters closes it instead. */
+  document.addEventListener('pointerdown', e => {
+    if (!e.target.closest('[data-chip]')) hideLetterCard();
+  });
   render();
 }
 
