@@ -2618,6 +2618,8 @@ function buildStars(container, count) {
 
 const ROUND_LEN = 12;
 const GAUNTLET_SECONDS = 90;
+/* a right answer moves on by itself after this long; a miss waits for Next */
+const AUTO_NEXT_MS = 750;
 
 /* ------------------------------------------------------------ yield
 
@@ -3739,7 +3741,14 @@ function submitTyped(value) {
   const input = document.getElementById('tin');
   if (input) {
     input.classList.add(ok ? 'input--good' : 'input--bad');
-    input.disabled = true;
+    if (ok) {
+      /* stay focused, so a phone keeps its keyboard up into the next
+         question (disabling the box would drop it); just freeze the text */
+      const kept = input.value;
+      input.oninput = () => { input.value = kept; };
+    } else {
+      input.disabled = true;
+    }
   }
 }
 
@@ -3762,11 +3771,25 @@ function finishAnswer(ok, extraMsg) {
   if (ok) { S.score++; S.streak++; }
   else { S.streak = 0; S.missed.push(S.q.code); }
 
-  const last = S.mode !== 'gauntlet' && S.idx + 1 >= ROUND_LEN;
   const fb = document.getElementById('feedback');
+  if (ok) {
+    /* right: a beat to see it, then on to the next one (Enter skips the
+       wait). The guard drops the jump if the player has already moved on,
+       quit to the menu, or the Gauntlet clock ran out in the meantime. */
+    fb.innerHTML = `<div class="verdict verdict--ok" role="status"><span>Correct</span></div>`;
+    const q = S.q;
+    clearTimeout(S.autoNext);
+    S.autoNext = setTimeout(() => {
+      if (S.screen === 'quiz' && S.q === q && S.answered) advance();
+    }, AUTO_NEXT_MS);
+    return;
+  }
+
+  /* wrong: stay put with the explanation until Next */
+  const last = S.mode !== 'gauntlet' && S.idx + 1 >= ROUND_LEN;
   fb.innerHTML = `
-    <div class="verdict ${ok ? 'verdict--ok' : 'verdict--no'}" role="status">
-      <span>${ok ? 'Correct' : 'Not quite'}</span>
+    <div class="verdict verdict--no" role="status">
+      <span>Not quite</span>
       ${extraMsg ? `<em>${extraMsg}</em>` : ''}
     </div>
     ${explainCard(S.q.code, S.q.explainWith)}
@@ -3777,6 +3800,7 @@ function finishAnswer(ok, extraMsg) {
 }
 
 function advance() {
+  clearTimeout(S.autoNext);
   S.idx++;
   if (S.mode !== 'gauntlet' && S.idx >= ROUND_LEN) {
     S.screen = 'results';
